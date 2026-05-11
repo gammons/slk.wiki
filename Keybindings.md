@@ -20,6 +20,7 @@
 | `gg` / `G` | Normal | Jump to top / bottom |
 | `Ctrl+b` | Any | Toggle sidebar |
 | `Ctrl+]` | Any | Toggle thread panel |
+| `q` | Normal | Close thread panel (when open) |
 | `Ctrl+t` / `Ctrl+p` | Any | Fuzzy channel finder |
 | `Ctrl+w` | Any | Workspace picker |
 | `1`–`9` | Normal | Jump to workspace N |
@@ -37,8 +38,7 @@
 | Click | Any (on image) | Open full-screen preview |
 | `Ctrl+y` | Any | Switch theme |
 | `Ctrl+s` | Any | Set status (Active / Away / DND snooze) |
-| `q` | Normal | Quit (with confirmation) |
-| `Q` | Normal | Quit immediately |
+| `Q` | Normal | Quit (with confirmation) |
 | `Ctrl+c` | Any | Quit (with confirmation) |
 
 Custom keybinding overrides are on the roadmap — see [[Tradeoffs and Non-Goals|Tradeoffs-and-Non-Goals]].
