@@ -2,6 +2,7 @@
 
 | Key | Mode | Action |
 |---|---|---|
+| `?` | Normal | Show key commands modal |
 | `j` / `k` | Normal | Move down/up in channel list or messages |
 | `h` / `l` | Normal | Switch focus between panels |
 | `Tab` / `Shift+Tab` | Normal | Cycle focus |
