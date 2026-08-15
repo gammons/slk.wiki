@@ -1,63 +1,50 @@
 # Keybindings
 
-## Global (any mode)
-
-| Key | Action |
-|---|---|
-| `Ctrl+b` | Toggle sidebar |
-| `Ctrl+]` | Toggle thread panel |
-| `Ctrl+t` / `Ctrl+p` | Fuzzy channel finder |
-| `Ctrl+w` | Workspace picker |
-| `Ctrl+y` | Switch theme |
-| `Ctrl+s` | Set status (Active / Away / DND snooze) |
-| `Ctrl+c` | Quit (with confirmation) |
-| Click | Open full-screen preview (on image) |
-
-## Normal
-
-| Key | Action |
-|---|---|
-| `?` | Show key commands modal |
-| `i` | Enter insert mode |
-| `j` / `k` | Move down/up in channel list or messages |
-| `h` / `l` | Switch focus between panels |
-| `Tab` / `Shift+Tab` | Cycle focus |
-| `gg` / `G` | Jump to top / bottom |
-| `Ctrl+U` / `Ctrl+D` | Half-page up / down |
-| `Ctrl+N` | Open new message dialog |
-| `1`–`9` | Jump to workspace N |
-| `q` | Close thread panel (when open) |
-| `Q` | Quit (with confirmation) |
-| `Enter` (sidebar) | Open selected channel, or toggle a section header |
-| `Space` (sidebar) | Toggle the selected section header (collapse/expand) |
-| `Enter` (message) | Open thread |
-| `r` (message) | Open reaction picker |
-| `R` (message) | Quick-toggle existing reactions |
-| `E` (message) | Edit your own message |
-| `D` (message) | Delete your own message (with confirmation) |
-| `U` (message) | Mark selected message and everything newer as unread |
-| `Y` / `C` (message) | Copy message permalink |
-| `O` / `v` (message) | Open full-screen image preview |
-
-## Insert
-
-| Key | Action |
-|---|---|
-| `Esc` | Return to normal mode |
-| `Enter` | Send message |
-| `Shift+Enter` | Newline |
-| `Up` | Previous line; on the first line, jump to start of message |
-| `Down` | Next line; on the last line, jump to end of message |
-| `Ctrl+V` | Smart paste — image / file path / text (use `Ctrl+V`, not the terminal's `Ctrl+Shift+V`) |
-| `Ctrl+U` | Clear compose (text + pending attachments) |
-
-## Preview
-
-| Key | Action |
-|---|---|
-| `Esc` / `q` | Close preview |
-| `Enter` | Open in system image viewer |
-| `h` / `←` | Previous image (when message has multiple) |
-| `l` / `→` | Next image (when message has multiple) |
+| Key | Mode | Action |
+|---|---|---|
+| `j` / `k` | Normal | Move down/up in channel list or messages |
+| `h` / `l` | Normal | Switch focus between panels |
+| `Tab` / `Shift+Tab` | Normal | Cycle focus |
+| `Enter` | Normal (sidebar) | Open selected channel, or toggle a section header |
+| `Space` | Normal (sidebar) | Toggle the selected section header (collapse/expand) |
+| `Enter` | Normal (message) | Open thread |
+| `i` | Normal | Enter insert mode |
+| `Esc` | Insert / Command | Return to normal mode |
+| `Enter` | Insert | Send message |
+| `Shift+Enter` | Insert | Newline |
+| `Ctrl+V` | Insert | Smart paste — image / file path / text (use `Ctrl+V`, not the terminal's `Ctrl+Shift+V`) |
+| `Ctrl+U` | Insert | Clear compose (text + pending attachments) |
+| `Ctrl+U` / `Ctrl+D` | Normal | Half-page up / down |
+| `Up` | Insert | Previous line; on the first line, jump to start of message |
+| `Down` | Insert | Next line; on the last line, jump to end of message |
+| `gg` / `G` | Normal | Jump to top / bottom |
+| `/` | Normal | Search in channel (vim-style; searches cached history of the current channel) |
+| `n` / `N` | Normal | Next / previous search match (wraps) |
+| `a` / `A` | Normal | Jump to next / previous unread channel (wraps) |
+| `Esc` | Normal (search active) | Clear active search |
+| `Ctrl+f` | Any | Search workspace (Slack server-side; supports modifiers like `from:@user`, `in:#channel`, `before:YYYY-MM-DD`) |
+| `Ctrl+b` | Any | Toggle sidebar |
+| `Ctrl+]` | Any | Toggle thread panel |
+| `Ctrl+t` / `Ctrl+p` | Any | Fuzzy channel finder |
+| `:ws` | Normal | Workspace picker |
+| `1`–`9` | Normal | Jump to workspace N |
+| `r` | Normal (message) | Open reaction picker |
+| `R` | Normal (message) | Quick-toggle existing reactions |
+| `E` | Normal (message) | Edit your own message |
+| `D` | Normal (message) | Delete your own message (with confirmation) |
+| `U` | Normal (message) | Mark selected message and everything newer as unread |
+| `S` | Normal (thread) | Save thread to markdown file (`~/.local/share/slk/exports/` or `$XDG_DATA_HOME/slk/exports/`) |
+| `Y` / `C` | Normal (message) | Copy message permalink |
+| `O` / `v` | Normal (message) | Open full-screen image preview |
+| `Esc` / `q` | Preview | Close preview |
+| `Enter` | Preview | Open in system image viewer |
+| `h` / `←` | Preview | Previous image (when message has multiple) |
+| `l` / `→` | Preview | Next image (when message has multiple) |
+| Click | Any (on image) | Open full-screen preview |
+| `Ctrl+y` | Any | Switch theme |
+| `Ctrl+s` | Any | Set status (Active / Away / DND snooze) |
+| `q` | Normal | Quit (with confirmation) |
+| `Q` | Normal | Quit immediately |
+| `Ctrl+c` | Any | Quit (with confirmation) |
 
 Custom keybinding overrides are on the roadmap — see [[Tradeoffs and Non-Goals|Tradeoffs-and-Non-Goals]].

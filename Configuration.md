@@ -15,6 +15,7 @@ theme = "dracula"
 timestamp_format = "3:04 PM"
 image_protocol = "auto"   # auto | kitty | sixel | halfblock | off
 max_image_rows = 20       # cap inline image height in terminal rows
+colored_usernames = false # color each user's name by ID hash (Slack-style)
 
 [animations]
 enabled = true
@@ -28,6 +29,35 @@ on_dm = true
 on_keyword = ["deploy", "incident"]
 quiet_hours = "22:00-08:00"   # planned
 
+# notify_command (optional): run INSTEAD of the built-in OS notification for any
+# message that would notify (DM / mention / keyword). Executed via `sh -c` with
+# $SLK_TITLE and $SLK_BODY set, so you can route notifications through your own
+# tooling (terminal-notifier, a multiplexer's notifier, mako, ...). Values are
+# passed via the environment, so message text can't inject shell syntax.
+# notify_command = 'terminal-notifier -title "$SLK_TITLE" -message "$SLK_BODY"'
+
+# status_command (optional): run on every unread-state change (a message arrives
+# or a channel is read) so an external surface can mirror slk's unread state.
+# Because it fires on reads too, it can clear a status as well as set one.
+# Runs are serialized and coalesced: states never run concurrently or out of
+# order, and under a burst intermediate states may be skipped — the newest
+# state always runs last, so the surface converges on the current state.
+# Executed via `sh -c` with:
+#   $SLK_UNREAD        unread channels in the active workspace (mute-filtered)
+#   $SLK_OTHER_UNREAD  unread count across other workspaces
+#   $SLK_WORKSPACE     active workspace name
+#   $SLK_TITLE         the window-title string, e.g. "slk SW (3) +1"
+# status_command = 'my-statusbar --slack-unread "$SLK_UNREAD"'
+
+# Both hooks require a POSIX `sh` on $PATH and are unavailable on Windows
+# (the built-in OS notification still works there). Hook failures are silent
+# in the UI; run slk with SLK_DEBUG=1 and check slk-debug.log ([notify] lines)
+# to diagnose a misbehaving command.
+
+# Muted channels and DMs never notify — including on mentions and keywords —
+# matching Slack. (This is a behavior change: previously a mention or keyword
+# in a muted channel would still notify.)
+
 [cache]
 message_retention_days = 30
 max_db_size_mb = 500
@@ -39,6 +69,15 @@ max_image_cache_mb = 200
 [sections.Alerts]
 channels = ["alerts", "ops", "*-alerts"]
 order = 1
+
+# Channels can carry an optional ":<N>" suffix to pin their order
+# within the section. Lower numbers sort higher. Entries without a
+# suffix fall after annotated ones, in the order they appear.
+# This syntax is only honored when use_slack_sections = false;
+# in Slack-native mode, channel order comes from Slack.
+[sections.Engineering]
+channels = ["eng-general:1", "eng-alerts:2", "eng-*"]
+order = 2
 
 # Per-workspace settings: keyed by a slug you choose at --add-workspace
 # time. team_id ties the slug to the underlying Slack workspace.
@@ -86,12 +125,36 @@ Per-workspace `[workspaces.<slug>.sections.*]` blocks fully replace the
 global `[sections.*]` for that workspace. Workspaces that define no
 sections of their own fall back to the global table.
 
-### v1 limitations of Slack-native sections
+### Ordering channels within a section
 
-v1 is read-only — section editing still happens in the official client; slk
-reflects the results. Sections of type `stars`, `slack_connect`,
-`salesforce_records`, and `agents` are hidden (matching the official
-client's filtering). Sections with more than 10 channels may be returned
+Each entry in a section's `channels` list may carry an optional `:<N>`
+suffix where `N` is a non-negative integer. Channels matched by an
+annotated pattern sort ahead of channels matched by un-annotated
+patterns; among annotated channels, lower `N` wins; un-annotated
+channels keep the order Slack returned them in.
+
+```toml
+[sections.Engineering]
+channels = ["eng-general:1", "eng-alerts:2", "eng-*"]
+order = 2
+```
+
+In the example above, `#eng-general` is pinned to the top of the
+Engineering section, followed by `#eng-alerts`, followed by every
+other `eng-*` channel in Slack-API order.
+
+This syntax is only honored when `use_slack_sections = false` (or
+when Slack's section endpoint is unreachable and slk falls back to
+glob mode). In Slack-native mode, channel order within a section
+comes from Slack and the `:<N>` suffix is ignored along with the
+rest of the `[sections.*]` block.
+
+### Limitations of Slack-native sections
+
+Slack-native sections are read-only — section editing still happens in the official client; slk
+reflects the results. The `stars` section type (Slack's "Starred" feature) is rendered
+when non-empty, with the header `Starred`. Sections of type `slack_connect`,
+`salesforce_records`, and `agents` are hidden. Sections with more than 10 channels may be returned
 only partially by Slack's API on initial load; the missing channels
 temporarily fall into the catch-all bucket and migrate into their correct
 section as WebSocket events fire or the workspace reconnects. A debug-log
@@ -110,6 +173,26 @@ regardless of network timing, even without an explicit `order` set.
 
 Legacy configs that key the block by raw team ID
 (`[workspaces.T01ABCDEF]`) keep working unchanged.
+
+## Terminal-palette themes (`ANSI Dark`, `ANSI Light`)
+
+Two built-in themes use ANSI 16 color codes exclusively rather than
+fixed RGB values. They inherit the user's terminal color palette, so
+changing your terminal colorscheme (light/dark, solarized,
+accessibility palettes, etc.) immediately changes slk's UI colors to
+match.
+
+```toml
+[appearance]
+theme = "ANSI Dark"   # or "ANSI Light"
+```
+
+Pick the variant whose background matches your terminal's background.
+
+**Trade-off:** selection-row highlights and compose-input tints are
+still computed as RGB approximations, so the tint regions of those
+elements use truecolor rather than your palette. The rest of the UI
+honors the palette.
 
 ## Custom themes
 
@@ -138,6 +221,11 @@ sidebar_text       = "#D1D2D3"
 sidebar_text_muted = "#9A9B9E"
 rail_background    = "#19171D"
 ```
+
+Every built-in theme now sets a channels-panel (sidebar) background that is
+perceptibly distinct from the message pane. When writing a custom theme,
+set `sidebar_background` to a clearly darker (or, on near-black themes, a
+slightly lighter) shade than `background` for the same effect.
 
 Switch themes live with `Ctrl+y`.
 

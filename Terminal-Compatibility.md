@@ -8,14 +8,14 @@ something from the top of the list for the richest experience.
 |-----------------------|----------------------|--------------------|-------------|------------------|-------------------------------------------------------------|
 | **kitty**             | kitty graphics       | yes                | yes         | yes              | Best overall experience. Older versions may need `clipboard_control write-clipboard`. |
 | **ghostty**           | kitty graphics       | yes                | yes         | yes              | Recommended.                                                |
+| **WezTerm** (recent)  | kitty graphics       | yes                | yes         | yes              |                                                             |
 | **foot** (Wayland)    | sixel                | half-block         | yes         | yes              | Best Wayland-native option.                                 |
-| **WezTerm** (recent)  | sixel                | half-block         | yes         | yes              | Supports kitty graphics but not unicode placeholders, so auto picks sixel; avatars are half-block. |
-| **iTerm2 ≥ 3.5**      | sixel                | half-block         | yes         | yes              | Kitty implementation is partial and fails the startup probe, so auto picks sixel; avatars are half-block. |
+| **iTerm2 ≥ 3.5**      | half-block           | half-block         | yes         | yes              | Implements kitty graphics but not unicode placeholders, so slk falls back to half-block. |
 | **Alacritty**         | half-block           | half-block         | yes (≥0.11) | yes              | Fast and reliable, but no inline images.                    |
 | **gnome-terminal** (recent) | half-block     | half-block         | yes         | yes              |                                                             |
 | **mlterm**            | sixel                | half-block         | partial     | partial          |                                                             |
 | **xterm** (`-ti vt340`) | sixel              | half-block         | yes         | yes              | Detected at startup via DA1; plain `xterm` without the sixel-capable emulation is half-block. |
-| **other sixel terminals** | sixel            | half-block         | varies      | varies           | DomTerm, toyterm, contour and friends are picked up by the startup DA1 probe. |
+| **other sixel terminals** | sixel            | half-block         | varies      | varies           | DomTerm, toyterm, contour, WezTerm and friends are picked up by the startup DA1 probe. |
 | **screen**            | half-block           | half-block         | no          | no               | No working OSC 52 path; consider switching to tmux.         |
 
 ## How the image protocol is picked
