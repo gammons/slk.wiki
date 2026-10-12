@@ -9,6 +9,8 @@ Config lives at `~/.config/slk/config.toml`.
 default_workspace = "work"      # the slug, not the team ID
 use_slack_sections = true       # use real Slack sidebar sections (default).
                                 # set false to use [sections.*] globs instead.
+download_dir = "~/Downloads"    # where file attachments (`d` keybinding) are
+                                # saved. "~" is expanded to your home directory.
 
 [appearance]
 theme = "dracula"
@@ -44,7 +46,7 @@ quiet_hours = "22:00-08:00"   # planned
 # state always runs last, so the surface converges on the current state.
 # Executed via `sh -c` with:
 #   $SLK_UNREAD        unread channels in the active workspace (mute-filtered)
-#   $SLK_OTHER_UNREAD  unread count across other workspaces
+#   $SLK_OTHER_UNREAD  other workspaces with unread channels (mute-filtered) or threads
 #   $SLK_WORKSPACE     active workspace name
 #   $SLK_TITLE         the window-title string, e.g. "slk SW (3) +1"
 # status_command = 'my-statusbar --slack-unread "$SLK_UNREAD"'
@@ -58,10 +60,29 @@ quiet_hours = "22:00-08:00"   # planned
 # matching Slack. (This is a behavior change: previously a mention or keyword
 # in a muted channel would still notify.)
 
+[compose]
+editor = "nvim"   # Ctrl+E editor, used when $VISUAL and $EDITOR are unset
+
 [cache]
 message_retention_days = 30
 max_db_size_mb = 500
 max_image_cache_mb = 200
+
+[marks]
+# Vim-style marks. Lowercase marks (ma..mz) are session-only and
+# uppercase marks (mA..mZ) survive a restart, matching vim's
+# buffer-local / global split.
+
+# Make lowercase marks persist too. Turning this back off is not
+# destructive: previously saved lowercase marks stop loading, and
+# reappear if you turn it on again.
+persist_all = false
+
+# Pressing ' opens the marks overlay so you can see what is set
+# without memorising letters. Set false for plain vim behaviour: '
+# waits silently for a letter. This never affects `:marks`, which
+# always shows the overlay.
+show_jump_overlay = true
 
 # Glob-based channel sections — only consulted when use_slack_sections
 # is false (globally or per-workspace), or when Slack's section API is
@@ -227,7 +248,40 @@ perceptibly distinct from the message pane. When writing a custom theme,
 set `sidebar_background` to a clearly darker (or, on near-black themes, a
 slightly lighter) shade than `background` for the same effect.
 
-Switch themes live with `Ctrl+y`.
+Switch themes live with `Ctrl+y`, or cycle through them with `Alt+y` /
+`Alt+Shift+y`.
+
+## Marks
+
+`m` followed by a letter records the selected message; `'` followed by
+that letter jumps back to it. A mark records the channel, the message,
+and — when you are reading inside a thread — the thread and the reply,
+so `'a` can put you back on one message in a 200-reply thread.
+
+Case decides lifetime, as in vim:
+
+| | |
+|---|---|
+| `ma` … `mz` | session marks, gone when slk exits |
+| `mA` … `mZ` | persistent, stored in the local SQLite cache |
+
+`persist_all = true` makes lowercase marks persist as well. Turning it
+off later does not delete them — they stop loading, and come back if you
+turn it on again.
+
+`''` is the back-jump: it returns you to wherever you were before the
+last jump, whether or not the jump changed channel. Pressing it again
+returns you to the mark, so `''` toggles between two places.
+
+Marks belong to the workspace they were set in. The same letter in two
+workspaces is two independent marks, and jumping to a mark from another
+workspace is refused rather than switching workspaces.
+
+A mark whose message has since been deleted still opens its channel and
+tells you the message was not found (a deleted thread reply opens its
+thread with nothing selected); the mark is kept either way. Marks
+are only removed when you remove them, with `:delmarks` or `Backspace`
+in the `:marks` overlay.
 
 ## Data paths (XDG)
 

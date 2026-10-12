@@ -16,15 +16,21 @@
 - Edited / threaded message indicators
 - ANSI-aware wrapping and truncation (no broken color codes mid-line)
 - Drag-to-copy: drag the mouse across messages to highlight them; release to copy plain text to the system clipboard via OSC 52
+- Copy message text (`y`) and copy permalink (`Y` / `C`) to the system clipboard via OSC 52
+- Forward a message or thread reply (`F`) — the same fuzzy picker as `Ctrl+t`, limited to joined channels and existing DMs in the current workspace. Enter shares the original permalink with Slack preview unfurling enabled; Esc cancels. Keeps your current channel and draft unchanged. Slack controls preview availability and access to the original message. Pressing Enter on the forwarded message navigates to the original.
 
 ## Compose
 
+![Composing a DM to Sam and getting a live reply](https://github.com/gammons/slk/raw/main/docs/assets/demo/compose.gif)
+
 - Multi-line input, `Shift+Enter` for newlines
+- External editor (`Ctrl+E`) — opens the draft in `$VISUAL`, then `$EDITOR`, then `[compose] editor` from config; the edited text replaces the draft when the editor exits
 - Inline `@mention` autocomplete (resolves to `<@UserID>` on send)
 - Special mentions: `@here`, `@channel`, `@everyone`
 - Bracketed paste — paste multi-line text from the system clipboard without it being interpreted as keystrokes
 - Smart paste (`Ctrl+V`) — pastes a clipboard image as an attachment, or a copied file path as an attached file, or falls through to text. Multiple attachments + caption send together via Slack's V2 file-upload API. Note: use `Ctrl+V` (not your terminal's `Ctrl+Shift+V` paste shortcut) — terminal-initiated paste only delivers text, never image bytes.
-- CommonMark in compose: type `**bold**`, `~~strike~~`, `[label](url)`, `- list items`, `1. numbered`, or fenced ```code blocks``` and slk converts them on send to Slack's mrkdwn + rich_text format. Already-mrkdwn syntax (`*bold*`, `_italic_`, `~strike~`) passes through unchanged. Single-asterisk emphasis (`*x*`) is preserved as literal text since it conflicts with Slack mrkdwn bold.
+- CommonMark in compose: type `**bold**`, `~~strike~~`, `[label](url)`, `- list items`, `1. numbered`, or fenced ```code blocks``` and slk converts them on send to Slack's mrkdwn + rich_text format. Already-mrkdwn syntax (`*bold*`, `_italic_`, `~strike~`) passes through unchanged and receives the corresponding rich-text styling.
+- Unsent drafts stay with their conversation. Text and attachments are kept separately for each workspace, channel, DM and thread, and come back when you switch to it again. Drafts are in-session only — nothing is written to disk and nothing is synced to Slack — and a draft's attachments stay in memory until you send or remove them. While a file upload is in progress, navigation that would switch the composer is refused, so the upload's caption and attachments stay with the conversation they were sent from.
 
 ## Images
 
@@ -41,9 +47,21 @@ See [[Terminal Compatibility|Terminal-Compatibility]] for which protocol your te
 
 ## Threads
 
-- Side panel (35% width), opened with `Enter`, toggled with `Ctrl+]`
+![Opening a deploy thread, a live reply arriving, and replying in the thread](https://github.com/gammons/slk/raw/main/docs/assets/demo/threads.gif)
+
+- Opens beside the channel (at least 80 columns wide) with `Enter`, toggled
+  with `Ctrl+]`. On terminals too narrow to fit both panes, the thread and
+  channel stack instead: only one is shown at a time, and focus decides which
+  — `Tab` / `Shift+Tab` switch between them, `Esc` or `q` closes the thread.
+  The header is a breadcrumb naming the channel, the thread's author, and the
+  reply count (e.g. `# general › Thread from alice · 2 replies`).
 - Live thread reply routing, real-time updates
-- Auto-closes on channel switch or narrow terminals
+- Also send to channel: `Ctrl+O` while composing a thread reply toggles Slack's
+  "Also send to #channel" broadcast (`reply_broadcast=true`), and `Alt+Enter`
+  sends with broadcast in a single keystroke. An accent-colored
+  `↪ also send to #channel` line under the input shows when it's armed; the
+  toggle is non-sticky (cleared after send or when opening another thread).
+- Closes on channel switch
 - **Threads view** (`⚑ Threads` at top of sidebar): scrollable list of every
   thread you authored, replied to, or were @-mentioned in for the active
   workspace. Unread first, then newest activity. Selecting a thread opens
@@ -51,7 +69,28 @@ See [[Terminal Compatibility|Terminal-Compatibility]] for which protocol your te
   v1 is computed from the local SQLite cache, so threads from channels
   you have not yet opened in slk will not appear until they are seen.
 
+## Activity
+
+- **Activity view** (`◉ Activity` in the sidebar, below Threads): the same
+  feed as the Activity tab in the official client — @mentions (including
+  `@here`/`@channel`, user groups and keywords), replies in threads you
+  follow, reactions to your messages, and DMs. Open it from the sidebar,
+  with `Ctrl+a` (which toggles back to your channel), or with `:activity`.
+- Each item is a card: who, what happened and where (`Mention in #general`,
+  `Reacted in DM`, `Thread in ◆ private`), how long ago, and an unread dot,
+  over the message itself — rendered like the message pane, with emoji,
+  mentions and channel links. Reactions lead with the emoji; DMs are headed
+  by the other person, and your own latest message reads `You: …`
+- `Enter` opens the item: a thread reply opens the thread in the side panel,
+  anything else jumps to the message in its channel
+- `u` toggles unread-only (filtered by Slack, not locally)
+- Shows the 50 most recent items. The sidebar badge counts the unread ones;
+  it refreshes when the workspace connects, when you switch workspaces, and
+  whenever you open the view
+
 ## Reactions
+
+![Teammates' reactions arriving live, then adding one with the reaction picker](https://github.com/gammons/slk/raw/main/docs/assets/demo/reactions.gif)
 
 - Search-first picker overlay (`r`) with frecent emoji
 - Quick-toggle nav across existing pills (`R`, then `h/l/Enter`)
@@ -60,8 +99,10 @@ See [[Terminal Compatibility|Terminal-Compatibility]] for which protocol your te
 
 ## Channels & Workspaces
 
+![A workspace's unread badge lighting up in the rail, then switching to it](https://github.com/gammons/slk/raw/main/docs/assets/demo/workspaces.gif)
+
 - Three-panel layout: workspace rail, channel sidebar, message pane
-- Public (`#`), private (`◆`), DM (`●`/`○` for presence), and group DM channels
+- Public (`#`), private (`◆`), DM (`●`/`○` for presence, `⊘` while the other person is in Do Not Disturb), and group DM channels
 - **Slack-native sidebar sections** — slk reads your sections directly from Slack and reflects them live: section names, emoji, linked-list order, and channel/DM membership are kept in sync via the same WebSocket events the official client uses. Reorder, rename, create, or delete sections in any other Slack client; slk catches up within a couple seconds. Read-only: section editing still happens in the official client. Falls back to glob-based config sections when disabled or if the API is unavailable.
 - Collapsible sections — `Enter`/`Space` on a section header toggles it. The default Channels section starts collapsed (`▸ Channels •3` shows aggregate unreads); pinned sections and DMs start expanded
 - Live unread indicators: bold + blue dot for unread channels, muted text for read ones, aggregate dot+count on collapsed section headers
@@ -69,6 +110,14 @@ See [[Terminal Compatibility|Terminal-Compatibility]] for which protocol your te
 - Fuzzy channel finder (`Ctrl+t` / `Ctrl+p`) — auto-expands a collapsed section when you open a channel inside it; ranks 1:1 DMs above group DMs when searching by person name
 - Workspace picker (`:ws`) and direct jump (`1`–`9`)
 - All workspaces stay connected in parallel for live unread badges
+
+## Marks & Navigation
+
+- **Vim-style marks** — `m` + a letter records the selected message; `'` + that letter jumps back to it. A mark captures the channel, the message, and, when set inside a thread, the thread and the reply, so a mark can return you to one message in a 200-reply thread. In the Threads view, a mark records the selected thread.
+- Session vs. persistent, as in vim: lowercase marks (`ma`–`mz`) die with the session, uppercase (`mA`–`mZ`) survive a restart. `persist_all` makes lowercase persist too, non-destructively.
+- `''` back-jump — returns you to where you were before the last jump, whether or not it changed channel; press again to toggle back.
+- `:marks` overlay — every mark with its channel and a preview of the message, rendered from a snapshot taken at mark time, so it works offline and immediately after a restart. Click a row (or press `Enter`) to jump to it, `Backspace` deletes a row, and `:delmarks abc` deletes by letter.
+- **Position-aware back/forward** (`Ctrl+h` / `Ctrl+l`) — retraces visited channels and restores the message you were reading when you left each one, rather than dumping you at the newest message.
 
 ## Notifications
 
@@ -83,6 +132,38 @@ See [[Terminal Compatibility|Terminal-Compatibility]] for which protocol your te
 - Standard snooze durations (20m / 1h / 2h / 4h / 8h / 24h / until tomorrow morning) plus custom minutes
 - Live status segment in the status bar with snooze countdown
 - Reflects external state changes — set from the official Slack client or via your own API scripts — in real time over the WebSocket
+- Shows other people's state too: their custom status emoji (🎧 instead while they are in a huddle) follows their name on DM rows, message authors and channel-finder rows, `⊘` replaces the presence dot while they are in DND, and an open DM's header shows the full status text and when their DND ends
+- Statuses and DND disappear when they expire; a huddle is re-checked every minute, because Slack does not always announce that one ended
+
+## Export
+
+- Save the open thread to Markdown with `S` (see [[Keybindings]])
+- Export one channel's messages and threads for a date range, without
+  launching the TUI:
+
+  ```sh
+  slk export \
+    --workspace example-workspace \
+    --channel project_alpha \
+    --since 2026-04-01 \
+    --until 2026-07-01 \
+    --timezone America/New_York \
+    --output ./project-alpha-export \
+    --overlap 14
+  ```
+
+  Each conversation (a standalone message, or a thread with its replies)
+  becomes one Markdown file, and `index.md` links them by day.
+  - `--since` is inclusive and `--until` exclusive, both read as midnight in
+    `--timezone` (default: local). `--until` defaults to tomorrow.
+  - `--overlap N` widens the range by N calendar days on each side.
+  - A reply inside the range is exported even when its thread started
+    earlier; the older parent is kept, labelled, as context. Finding those
+    threads means scanning the channel's whole earlier history, so a first
+    export of a long-lived channel takes a while.
+  - `--workspace` takes a slug, team ID or name, and may be omitted with a
+    single workspace. `--channel` takes a name or ID. `--output` must be
+    empty or absent, and defaults to a folder under the exports directory.
 
 ## Connectivity
 
@@ -93,9 +174,11 @@ See [[Terminal Compatibility|Terminal-Compatibility]] for which protocol your te
 
 ## Customization
 
+![Switching between themes with the theme switcher](https://github.com/gammons/slk/raw/main/docs/assets/demo/themes.gif)
+
 - 59 built-in themes (including `ANSI Dark` / `ANSI Light` that inherit your terminal palette)
 - Drop-in custom themes (`~/.config/slk/themes/*.toml`)
-- Live theme switcher (`Ctrl+y`)
+- Live theme switcher (`Ctrl+y`); `Alt+y` / `Alt+Shift+y` cycle to the next / previous theme
 - TOML config for appearance, animations, notifications, and channel sections
 - Deterministic per-user username coloring, opt-in via `colored_usernames`
 
